@@ -3,68 +3,182 @@
 <html lang="mr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My Voice Assistant</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My AI Assistant</title>
+
+<style>
+body {
+  background: #101827;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 15px;
+}
+
+h2 { color: #64b5f6; }
+
+#chat {
+  background: #202c40;
+  padding: 12px;
+  border-radius: 12px;
+  min-height: 220px;
+  text-align: left;
+  margin-bottom: 15px;
+}
+
+.message {
+  padding: 10px;
+  margin: 8px 0;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.user { background: #075985; }
+.bot { background: #374151; }
+
+input {
+  width: 65%;
+  padding: 13px;
+  border-radius: 8px;
+  border: none;
+  font-size: 16px;
+}
+
+button {
+  padding: 13px;
+  border: none;
+  border-radius: 8px;
+  background: #1684e8;
+  color: white;
+  font-size: 16px;
+  margin: 4px;
+}
+</style>
 </head>
 
-<body style="background:#101827;color:white;text-align:center;padding:30px;font-family:Arial">
+<body>
 
-<h2>🎤 My Voice Assistant</h2>
+<h2>🤖 My AI Assistant</h2>
+<p>नमस्कार! मला प्रश्न विचारा.</p>
 
-<p id="status">Ready</p>
-<p id="result">तुमचे बोलणे येथे दिसेल.</p>
+<div id="chat">
+  <div class="message bot">
+    नमस्कार! मी तुमचा Demo Assistant आहे.
+  </div>
+</div>
 
-<button onclick="startVoice()" style="padding:15px;font-size:20px">
-🎤 Start Voice
-</button>
+<input id="question"
+placeholder="तुमचा प्रश्न लिहा..."
+onkeydown="if(event.key==='Enter') sendMessage()">
+
+<button onclick="sendMessage()">Send</button>
+
+<button onclick="startVoice()">🎤</button>
 
 <script>
+
+function sendMessage() {
+
+  const input = document.getElementById("question");
+  const question = input.value.trim();
+
+  if (!question) return;
+
+  addMessage("तुम्ही: " + question, "user");
+
+  const answer = getAnswer(question);
+
+  addMessage("Assistant: " + answer, "bot");
+
+  speak(answer);
+
+  input.value = "";
+}
+
+function addMessage(text, type) {
+
+  const chat = document.getElementById("chat");
+  const message = document.createElement("div");
+
+  message.className = "message " + type;
+  message.textContent = text;
+
+  chat.appendChild(message);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function getAnswer(question) {
+
+  const q = question.toLowerCase();
+
+  if (q.includes("नमस्कार") || q.includes("hello") ||
+      q.includes("हाय") || q.includes("hi")) {
+    return "नमस्कार! मी तुमचा Demo Assistant आहे. काय मदत करू?";
+  }
+
+  if (q.includes("नाव") || q.includes("name")) {
+    return "माझे नाव My AI Assistant आहे.";
+  }
+
+  if (q.includes("कसे") || q.includes("how are you")) {
+    return "मी छान काम करत आहे! तुम्हाला कशी मदत करू?";
+  }
+
+  if (q.includes("वेळ") || q.includes("time")) {
+    return "सध्याची वेळ: " +
+      new Date().toLocaleTimeString();
+  }
+
+  if (q.includes("धन्यवाद") || q.includes("thank")) {
+    return "तुमचे स्वागत आहे!";
+  }
+
+  if (q.includes("बाय") || q.includes("bye")) {
+    return "पुन्हा भेटूया!";
+  }
+
+  return "माफ करा, मला हा प्रश्न अजून समजत नाही. दुसऱ्या शब्दांत विचारा.";
+}
+
+function speak(text) {
+
+  if (!("speechSynthesis" in window)) return;
+
+  window.speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "mr-IN";
+
+  window.speechSynthesis.speak(speech);
+}
+
 function startVoice() {
 
- const SR = window.SpeechRecognition ||
-            window.webkitSpeechRecognition;
+  const SR = window.SpeechRecognition ||
+             window.webkitSpeechRecognition;
 
- if (!SR) {
-   document.getElementById("status").innerText =
-   "Voice Recognition Not Supported";
-   return;
- }
+  if (!SR) {
+    addMessage("Voice Recognition उपलब्ध नाही.", "bot");
+    return;
+  }
 
- const recognition = new SR();
- recognition.lang = "mr-IN";
+  const recognition = new SR();
+  recognition.lang = "mr-IN";
 
- recognition.onstart = function() {
-   document.getElementById("status").innerText =
-   "Listening...";
- };
+  recognition.onresult = function(event) {
+    document.getElementById("question").value =
+      event.results[0][0].transcript;
 
- recognition.onresult = function(event) {
+    sendMessage();
+  };
 
-   const text = event.results[0][0].transcript;
+  recognition.onerror = function(event) {
+    addMessage("Voice Error: " + event.error, "bot");
+  };
 
-   document.getElementById("result").innerText = text;
-   document.getElementById("status").innerText = "Speaking...";
-
-   const speech = new SpeechSynthesisUtterance(text);
-   speech.lang = "mr-IN";
-   speech.rate = 1;
-
-   speech.onend = function() {
-     document.getElementById("status").innerText = "Ready";
-   };
-
-   window.speechSynthesis.cancel();
-   window.speechSynthesis.speak(speech);
- };
-
- recognition.onerror = function(event) {
-   document.getElementById("status").innerText =
-   "Error: " + event.error;
- };
-
- recognition.start();
+  recognition.start();
 }
-</script>
 
+</script>
 </body>
 </html>
