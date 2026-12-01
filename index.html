@@ -1,1 +1,52 @@
 
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Voice Assistant</title>
+</head>
+<body style="background:#101827;color:white;text-align:center;padding:30px;font-family:Arial">
+
+<h2>My AI Voice Assistant</h2>
+<p id="status">Ready</p>
+<p id="result">तुमचे बोलणे येथे दिसेल.</p>
+
+<button onclick="startVoice()" style="padding:15px;font-size:20px">
+🎤 Start Voice
+</button>
+
+<script>
+function startVoice() {
+ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+ if (!SR) {
+   document.getElementById("status").innerText =
+   "Voice Recognition Not Supported";
+   return;
+ }
+
+ const recognition = new SR();
+ recognition.lang = "mr-IN";
+
+ recognition.onstart = () => {
+   document.getElementById("status").innerText = "Listening...";
+ };
+
+ recognition.onresult = (event) => {
+   document.getElementById("result").innerText =
+   event.results[0][0].transcript;
+   document.getElementById("status").innerText = "Voice Received!";
+ };
+
+ recognition.onerror = (event) => {
+   document.getElementById("status").innerText = "Error: " + event.error;
+ };
+
+ recognition.start();
+}
+</script>
+
+</body>
+</html>
+
